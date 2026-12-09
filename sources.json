@@ -33,6 +33,15 @@
       ]
     },
     {
+      "id": "skill-discovery",
+      "url": "https://github.com/vercel-labs/skills.git",
+      "profile": "core",
+      "root": "skills",
+      "select": [
+        "find-skills"
+      ]
+    },
+    {
       "id": "cloudflare",
       "url": "https://github.com/cloudflare/skills.git",
       "profile": "cloud",
@@ -45,7 +54,7 @@
       "id": "nvidia",
       "url": "https://github.com/NVIDIA/skills.git",
       "profile": "nvidia",
-      "root": ".",
+      "root": "skills",
       "select": [
         "*"
       ]
