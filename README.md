@@ -1,357 +1,61 @@
-![OpenCode codedata](info.png)
+# Raidan OpenCode Settings — v3 rebuild
 
-# OpenCode codedata
+Provider-neutral configuration distribution for **OpenCode 2.0.4+**. This is not a new agent runtime or a model gateway. It rebuilds the former bundle of 50 agents, hundreds of skills, commands, context, plugins, tools and dashboard into a smaller native core plus original upstream sources. Legacy files are retained in Git history, not installed by v3.
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
-![Agents](https://img.shields.io/badge/agents-50-green)
-![OpenCode Skills](https://img.shields.io/badge/opencode_skills-47-green)
-![NVIDIA Skills](https://img.shields.io/badge/nvidia_skills-363-green)
-![Commands](https://img.shields.io/badge/commands-12-blueviolet)
-![Tools](https://img.shields.io/badge/tools-2-orange)
-![Plugins](https://img.shields.io/badge/plugins-1-orange)
-![Context](https://img.shields.io/badge/context_files-176-lightgrey)
-![Platform](https://img.shields.io/badge/platform-Linux_%7C_macOS_%7C_Windows-lightgrey)
+## Architecture
 
-A curated, version-controlled collection of OpenCode **agents**, **skills**,
-**commands**, **context**, **tools**, and **plugins** — packaged with one-shot
-installers for Linux/macOS (`install.sh`) and Windows (`install.ps1`).
+- Native OpenCode 2 configuration, 14 curated role definitions and 7 commands; no fixed model, endpoint, key or provider.
+- Engineering skills from Farmage, Anthropic and Vercel; optional Cloudflare and NVIDIA catalogs. Each install clones original repositories, copies complete skill folders and records exact commit hashes. Duplicate IDs keep the first source and are recorded.
+- Optional, mutually exclusive Superpowers or OpenCode Orchestrator workflows; Plannotator review UI may be selected separately. No legacy V1 plugin code is copied.
+- Opt-in MCP: Context7, GitHub, Playwright, Chrome DevTools, Cloudflare, Notion, Hugging Face. Further integrations in sources.json are reference-only until manually provisioned.
+- Read-only localhost dashboard, portable installer, static doctor, timestamped backups and offline tests.
+- Existing legacy global settings, root project opencode.json(c), and compatibility skills outside the managed directory may still be discovered by OpenCode. This installer does not delete external configs or stored credentials.
 
-> **Table of Contents**
->
-> - [Features](#features)
-> - [Repository Layout](#repository-layout)
-> - [Quick Start](#quick-start)
-> - [Installer Options](#installer-options)
-> - [Dashboard](#dashboard)
-> - [Environment Variables](#environment-variables)
-> - [What Gets Installed Where](#what-gets-installed-where)
-> - [Verification](#verification)
-> - [Updating](#updating)
-> - [Uninstalling](#uninstalling)
-> - [Contributing](#contributing)
-> - [Security](#security)
-> - [Troubleshooting](#troubleshooting)
-> - [FAQ](#faq)
-> - [License](#license)
+## Install
 
----
+Requirements: Python 3.10+, Git, OpenCode 2.0.4+. Node.js/npm required for npm-backed plugins/MCP; Orchestrator requires Node 24+. Close OpenCode before replacing a profile. Clone this repository into a dedicated directory.
 
-## Features
-
-| Area | Count | Description |
-|------|------:|-------------|
-| **Agents** | 50 | Sub-agents: Planner, Worker, Reviewer, plus specialized engineers (security, database, frontend, cloud, DevOps, NVIDIA, cloud-native…). |
-| **OpenCode skills** | 47 | Official OpenCode skill set (software engineering, cloud, frontend, backend, databases, security…). |
-| **NVIDIA skills** | 363 | NVIDIA agent skills covering DOCA, DeepStream, Holoscan, Jetson, cuOpt, cuDF, NeMo, TAO, Dynamo, VSS, RAG blueprints and more. |
-| **Commands** | 12 | Reusable slash commands. |
-| **Context** | 176 | Shared context files for consistent agent behavior. |
-| **Tools** | 2 | Extra tooling (`env`, `gemini`). |
-| **Plugins** | 1 | `notify` plugin. |
-| **Total tracked files** | ~5,600 | Everything in a single git repo. |
-
-- **Zero-dependency dashboard** — local web UI served by Node, no `npm install`.
-- **Dry-run support** — preview every action before touching your disk.
-- **Automatic backups** — your existing config is never destroyed.
-- **Cross-platform** — identical feature set on Unix and Windows.
-
-## Repository Layout
-
-```
-codedata/
-├── agents/               # 50 agent definitions
-├── commands/             # 12 slash commands
-├── config/               # agent metadata
-├── context/              # 176 shared context files
-├── dashboard/            # zero-dependency local dashboard
-│   ├── server.js         # Node HTTP server (port 8877)
-│   └── public/           # static assets
-├── plugins/              # notify plugin
-├── skills/
-│   ├── opencode/         # 47 OpenCode skills
-│   └── nvidia/           # 363 NVIDIA skills
-├── tools/                # env + gemini tooling
-├── AGENTS.md             # Instructions for coding agents (auto-install)
-├── env.example           # environment variable template
-├── install.ps1           # Windows PowerShell installer
-├── install.sh            # Linux/macOS shell installer
-├── opencode.jsonc        # OpenCode configuration
-├── package.json
-└── skill-lock.json       # pinned skill dependency versions
-```
-
-## Quick Start
-
-### Linux / macOS
-
-```bash
-git clone https://github.com/Raidan-Ai/opencode-settings.git codedata
-cd codedata
-bash install.sh
-```
-
-### Windows (PowerShell)
-
+Windows PowerShell:
 ```powershell
-git clone https://github.com/Raidan-Ai/opencode-settings.git codedata
-cd codedata
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+py -3 install.py install --project D:\MyProject --dry-run
+py -3 install.py install --project D:\MyProject --profiles core cloud --plugins superpowers --mcp context7
+py -3 install.py doctor --project D:\MyProject
 ```
 
-After installing:
+Linux/macOS:
+```bash
+python3 install.py install --project ~/work/my-project --profiles core cloud --plugins superpowers --mcp context7
+python3 install.py doctor --project ~/work/my-project
+```
 
-1. `cp env.example .env` (or `Copy-Item env.example .env` on Windows).
-2. Fill in your provider tokens (see [Environment Variables](#environment-variables)).
-3. Run `opencode` — your agents and skills are ready.
-4. (Optional) start the dashboard: `node dashboard/server.js`.
+For a global profile, use `--global` instead of `--project`. Existing unmanaged directory: the installer refuses by default. Add `--replace` only if you accept a complete replacement after a sibling backup is created. A managed profile reinstall also replaces that directory after making a backup. Do not store your only copy of custom project data there. Other files and credentials outside it are untouched. Restore by moving the new directory aside and renaming the printed backup to its original name.
 
-## Installer Options
+Install native-only with `--no-upstream` for testing; add `--profiles core cloud nvidia` for the full catalog. Re-run install with the same arguments to update from upstream; add `--locked` to reuse previous recorded commits. Plugins are installed by OpenCode itself on load, not by the bootstrap; verify them separately. A lock pins skill-source commits only, not remote MCP or npm runtime dependencies.
 
-### `install.sh`
+To use the old mission workflow, choose `--plugins orchestrator` instead of Superpowers. Its native Commander and /task come from upstream. For a lightweight setup omit plugins and choose raidan-commander in OpenCode. On Windows, if Superpowers git package fails, follow its upstream npm local-package workaround.
 
-| Flag | Description |
-|------|-------------|
-| `--help` | Show help and exit |
-| `--dry-run` | Preview every action, modify nothing |
-| `--uninstall` | Back up and remove installed configuration |
-| `--no-dashboard` | Skip the dashboard |
-| `--no-backup` | Skip backing up existing configuration |
-| `--force` | Overwrite without confirmation |
-| `--prefix <dir>` | Install opencode config under `<dir>/.config/opencode` (agents/skills still go to `~/.agents`) |
-| `--mode <mode>` | Force mode: full | update | uninstall | preview |
-| `--components <a,b,c>` | Comma-separated component subset: agents,skills,commands,context,config,plugins,tools,dashboard,plugindeps |
+Select your own provider and model in OpenCode via its normal connect/model interface. The bundle deliberately does not configure them.
 
-### `install.ps1`
-
-| Flag | Description |
-|------|-------------|
-| `-Help` | Show help and exit |
-| `-DryRun` | Preview every action, modify nothing |
-| `-Uninstall` | Back up and remove installed configuration |
-| `-NoDashboard` | Skip the dashboard |
-| `-NoBackup` | Skip backing up existing configuration |
-| `-Force` | Overwrite without confirmation |
-| `-Prefix <dir>` | Install opencode config under `<dir>\.config\opencode` (agents/skills still go to `~\.agents`) |
-| `-Mode <mode>` | Force mode: full | update | uninstall | preview |
-| `-Components "a,b,c"` | Comma-separated component subset |
-
-> **No administrator rights required** — everything installs into your user
-> profile. PowerShell scripts are run with current user permissions.
-
-## Interactive installer
-
-Running `install.sh` or `install.ps1` without flags opens an interactive menu:
-
-  [1] Full install    — fresh install of ALL components (existing config backed up first)
-  [2] Update         — merge: add missing components, never overwrite existing user files
-  [3] Uninstall      — backup then remove installed dirs
-  [4] Preview        — dry-run of a full install
-  [5] Help           — show usage
-  [0] Exit
-
-After choosing 1 or 2, a component checklist appears (default ALL = yes):
-
-  agents? [Y/n]
-  skills? [Y/n]
-  commands? [Y/n]
-  context? [Y/n]
-  config? [Y/n]     (opencode.jsonc, env.example, package.json)
-  plugins? [Y/n]
-  tools? [Y/n]
-  dashboard? [Y/n]
-  plugin deps? [Y/n]   (bun/npm install)
-
-A summary is shown and "Proceed? [Y/n]" is asked before executing.
-
-Non-interactive flags are still supported:
-
-  bash install.sh --mode full               # Full install
-  bash install.sh --mode update              # Update (merge only)
-  bash install.sh --components agents,skills  # Install only agents & skills
-  bash install.sh --dry-run                  # Preview, modify nothing
-
-Windows:
-
-  .\install.ps1 -Mode full                  # Full install
-  .\install.ps1 -Mode update                 # Update (merge only)
-  .\install.ps1 -Components "agents,skills"  # Install only agents & skills
-  .\install.ps1 -DryRun                      # Preview, modify nothing
-
-## Dashboard
-
-The installer copies `dashboard/` to your OpenCode config directory.
-It is a zero-dependency Node.js HTTP server:
+## Verify
 
 ```bash
-node ~/.config/opencode/dashboard/server.js
-# -> http://127.0.0.1:8877
+python -m unittest discover -s tests
+opencode debug config
+opencode plugin list
+opencode mcp list
 ```
 
-Configuration via environment variables:
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `DASHBOARD_PORT` | `8877` | HTTP port |
-| `DASHBOARD_HOST` | `127.0.0.1` | Bind address |
-| `DASHBOARD_DIR` | `<config>/dashboard` | Static file root |
-| `OPENCODE_AGENT_DIR` | `<config>/agents` | Agents directory shown by dashboard |
-| `OPENCODE_SKILLS_DIR` | `<config>/skills` | Skills directory shown by dashboard |
-| `OPENCODE_CONFIG_FILE` | `<config>/opencode.jsonc` | Config file shown by dashboard |
-
-## Environment Variables
-
-The installer ships an `env.example` template. Copy it to `.env` and fill in
-your real values — never commit secrets to the repository:
-
-| Variable | Example | Purpose |
-|----------|---------|---------|
-| `OPENCODE_API_KEY` | `{env:API_KEY}` | Main provider API key |
-| `ANTHROPIC_API_KEY` | `{env:ANTHROPIC_API_KEY}` | Anthropic provider |
-| `OPENAI_API_KEY` | `{env:OPENAI_API_KEY}` | OpenAI provider |
-| `GEMINI_API_KEY` | `{env:GEMINI_API_KEY}` | Google Gemini provider |
-| `NVIDIA_API_KEY` | `{env:NVIDIA_API_KEY}` | NVIDIA NIM / NGC provider |
-
-Secrets are referenced through `{env:VAR}` placeholders so plaintext keys never
-appear in the repository.
-
-## MCP Servers
-
-This repository integrates with **12 configured MCP (Model Context Protocol) servers** that provide additional context and capabilities:
-
-- **context7** — Codebase memory and vector search
-- **GitHub** — Repository integration and PR management
-- **Cloudflare** — Workers AI and platform services
-- **Notion** — Documentation and knowledge base
-- **Composio** — Tool integration and automation
-- **codebase-memory** — Knowledge graph and indexing
-
-Each MCP server is pre-wired with `{env:VAR}` placeholders in the environment configuration. See the [Environment Variables](#environment-variables) section for the full list of configurable MCP endpoints and credentials.
-
-## Providers
-
-The installer supports API credentials from multiple providers. These are configured via `{env:VAR}` placeholders in `env.example` — never commit real keys to the repository:
-
-| Provider | Environment Variable | Purpose |
-|----------|---------------------|---------|
-| **Anthropic** | `ANTHROPIC_API_KEY` | Anthropic Claude API |
-| **OpenAI** | `OPENAI_API_KEY` | OpenAI GPT API |
-| **Google Gemini** | `GEMINI_API_KEY` | Google Gemini API |
-| **NVIDIA** | `NVIDIA_API_KEY` | NVIDIA NIM / NGC API |
-| **Context7** | `CONTEXT7_API_KEY` | Codebase memory and vector search |
-| **GitHub** | `GITHUB_TOKEN` | Repository access and PR management |
-| **Cloudflare** | `CLOUDFLARE_API_KEY` | Workers AI and platform services |
-| **Notion** | `NOTION_TOKEN` | Documentation and knowledge base |
-| **Composio** | `COMPOSIO_API_KEY` | Tool integration and automation |
-
-## What Gets Installed Where
-
-| Source | Destination (Linux/macOS) | Destination (Windows) |
-|--------|---------------------------|------------------------|
-| `agents/`, `commands/`, `context/`, `plugins/`, `tools/`, `skills/` | `~/.config/opencode/…` (or `$PREFIX/.config/opencode/…`) | `~\.config\opencode\…` (or `$PREFIX\.config\opencode\…`) |
-| `skills/nvidia/` | `~/.agents/skills/` | `~\.agents\skills\` |
-| `skill-lock.json` | `~/.agents/.skill-lock.json` | `~\.agents\.skill-lock.json` |
-| `dashboard/` | `~/.config/opencode/dashboard/` | `~\.config\opencode\dashboard\` |
-| `opencode.jsonc`, `env.example`, `package.json` | `~/.config/opencode/` | `~\.config\opencode\` |
-
-> Agents and skills are **always** installed to the user profile (`~/.agents`),
-> even when `--prefix` / `-Prefix` is used for the OpenCode config.
-
-## Verification
-
-The installer runs a verification pass at the end:
-
-- `opencode.jsonc` exists
-- Agents directory is non-empty (reports file count)
-- Skills directories are present (reports dir count)
-- Dashboard `server.js` exists (unless `--no-dashboard`)
-- `env.example` exists
-
-Any missing item is reported as a warning with an exit-code signal.
-
-## Updating
+Use the skill tool to discover and load a skill; test one native agent/command and each selected plugin or MCP. Static doctor does not imply live connectivity. Never put secrets into the repository. GitHub MCP requires GITHUB_TOKEN in the process environment before installation and use. Cloudflare/Notion/Hugging Face may require their own authentication.
 
 ```bash
-git pull
-bash install.sh            # re-runs install; backups are created automatically
+python dashboard.py --profile /path/to/project/.opencode
+# localhost:8877
+python install.py uninstall --project /path/to/project --dry-run
 ```
+Uninstall moves only a managed profile to a backup; it does not delete user directories.
 
-Or on Windows:
+## Sources and migration
 
-```powershell
-git pull
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Force
-```
+See sources.json for the maintained upstream catalog; official OpenCode migration guide: https://opencode.ai/docs/migrate-v1/. Original source licenses apply. NVIDIA signatures, third-party skill instructions, plugin hooks and external services must be reviewed before use; a commit hash records provenance but is not a security attestation.
 
-## Uninstalling
-
-Uninstalling **backs up first** — your configuration is copied to
-`<target>.uninstall-backup.<timestamp>` before anything is removed.
-
-### Linux / macOS
-
-```bash
-bash install.sh --uninstall
-```
-
-### Windows
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
-```
-
-Use `--dry-run` / `-DryRun` first to preview exactly what will be removed.
-
-## Contributing
-
-1. Fork the repository.
-2. Keep your additions inside the matching directory (`agents/`, `skills/`,
-   `commands/`, `context/`, `plugins/`, `tools/`, `dashboard/`).
-3. Update the installer `VERSION` (and this README's badges) if the
-   installation layout changes.
-4. See [AGENTS.md](AGENTS.md) — an instruction file that lets any coding agent
-   (OpenCode, Claude Code, Cursor, ...) clone and install this repo for you,
-   with the choice of update vs clean install.
-5. Verify with a dry-run install before opening a pull request:
-
-   ```bash
-   bash install.sh --dry-run
-   bash install.sh --dry-run --prefix /tmp/verify
-   ```
-
-## Security
-
-- This repository contains **no secrets** — only `{env:VAR}` placeholders.
-- Installers only write under your user profile.
-- Never commit `.env` files or real API keys.
-- Scanned for common secret patterns before every release.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| Installer aborts with `set -e` failure | Run `bash install.sh --dry-run` to see which step fails |
-| `--uninstall --dry-run` exits non-zero | Fixed in v2.0.0 — rerun with the latest installer |
-| Skills not found by OpenCode | Confirm `~/.agents/skills` exists and `skill-lock.json` is present in `~/.agents` |
-| Dashboard won't start | Check Node is installed and port 8877 is free (`DASHBOARD_PORT` to change) |
-| Windows blocks the script | Use `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
-
-## FAQ
-
-**Does installing overwrite my existing configuration?**
-Only after prompting (or with `--force`/`-Force`). A timestamped backup is
-created first.
-
-**Why do agents go to `~/.agents`?**
-OpenCode's agent runtime expects agents in the user profile, independent of the
-config prefix. This keeps custom prefixes clean.
-
-**How do I update only the NVIDIA skills?**
-`git pull` then `bash install.sh -NoDashboard` re-installs everything except the
-dashboard; skills are refreshed from `skills/nvidia/`.
-
-**Can I use a different dashboard port?**
-Yes — set `DASHBOARD_PORT` before starting the server.
-
-## License
-
-Private repository. Content is provided for the owner's use; see repository
-settings for access permissions.
+No claim of runtime compatibility is made until the Windows/Linux tests and OpenCode smoke tests pass. This rebuild does not install a model or modify existing model credentials.

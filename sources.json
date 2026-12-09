@@ -1,0 +1,168 @@
+{
+  "version": 3,
+  "minimumOpenCode": "2.0.4",
+  "skillSources": [
+    {
+      "id": "farmage",
+      "url": "https://github.com/farmage/opencode-skills.git",
+      "profile": "core",
+      "root": ".opencode/skills",
+      "select": [
+        "*"
+      ]
+    },
+    {
+      "id": "anthropic-skills",
+      "url": "https://github.com/anthropics/skills.git",
+      "profile": "core",
+      "root": "skills",
+      "select": [
+        "frontend-design",
+        "webapp-testing",
+        "skill-creator",
+        "mcp-builder"
+      ]
+    },
+    {
+      "id": "vercel",
+      "url": "https://github.com/vercel-labs/agent-skills.git",
+      "profile": "core",
+      "root": "skills",
+      "select": [
+        "*"
+      ]
+    },
+    {
+      "id": "skill-discovery",
+      "url": "https://github.com/vercel-labs/skills.git",
+      "profile": "core",
+      "root": "skills",
+      "select": [
+        "find-skills"
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "url": "https://github.com/cloudflare/skills.git",
+      "profile": "cloud",
+      "root": "skills",
+      "select": [
+        "*"
+      ]
+    },
+    {
+      "id": "nvidia",
+      "url": "https://github.com/NVIDIA/skills.git",
+      "profile": "nvidia",
+      "root": "skills",
+      "select": [
+        "*"
+      ]
+    }
+  ],
+  "plugins": {
+    "superpowers": {
+      "package": "superpowers@git+https://github.com/obra/superpowers.git#v7.0.2",
+      "source": "https://github.com/obra/superpowers",
+      "note": "OpenCode 2.0.4+; native Windows git-package installation may need upstream npm workaround."
+    },
+    "orchestrator": {
+      "package": "opencode-orchestrator@2.0.21",
+      "source": "https://github.com/agnusdei1207/opencode-orchestrator",
+      "note": "Node 24+, alternative to native Commander. Provides Commander/Planner/Worker/Reviewer and /task."
+    },
+    "plannotator": {
+      "package": "@plannotator/opencode@latest",
+      "source": "https://github.com/backnotprop/plannotator",
+      "note": "Review and plan UI; intentionally opt-in; package resolved by OpenCode."
+    }
+  },
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "oauth": false,
+      "headers": {
+        "Authorization": "Bearer {env:GITHUB_TOKEN}"
+      }
+    },
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    },
+    "chrome-devtools": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
+    },
+    "cloudflare-docs": {
+      "type": "remote",
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "cloudflare": {
+      "type": "remote",
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "notion": {
+      "type": "remote",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "huggingface": {
+      "type": "remote",
+      "url": "https://huggingface.co/mcp"
+    }
+  },
+  "catalog": [
+    {
+      "name": "OpenAgentsControl",
+      "url": "https://github.com/darrenhinde/OpenAgentsControl",
+      "status": "reference-only until upstream V2 agents/context are verified; native roles replace legacy definitions"
+    },
+    {
+      "name": "Find Skills",
+      "url": "https://github.com/vercel-labs/skills",
+      "status": "optional CLI; npx skills add <owner/repo> -a opencode"
+    },
+    {
+      "name": "Serena",
+      "url": "https://github.com/oraios/serena",
+      "status": "project-specific MCP, follow upstream"
+    },
+    {
+      "name": "Codebase Memory",
+      "url": "https://github.com/DeusData/codebase-memory-mcp",
+      "status": "platform-specific binary; follow upstream"
+    },
+    {
+      "name": "Milvus MCP",
+      "url": "https://github.com/zilliztech/mcp-server-milvus",
+      "status": "project-specific service"
+    },
+    {
+      "name": "MarkItDown",
+      "url": "https://github.com/microsoft/markitdown",
+      "status": "optional document conversion"
+    },
+    {
+      "name": "Firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl-mcp-server",
+      "status": "requires credentials"
+    },
+    {
+      "name": "Oh My OpenAgent",
+      "url": "https://github.com/code-yeongyu/oh-my-openagent",
+      "status": "alternative orchestrator; not loaded alongside native/other orchestrators by default"
+    }
+  ]
+}
